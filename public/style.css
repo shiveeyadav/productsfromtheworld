@@ -61,3 +61,4 @@ table.t input,table.t select{padding:5px 7px;border-radius:7px}table.t .th{width
 .packs button b{font-size:15px}.packs button span{font-family:var(--fd);font-size:18px}.packs button i{font-style:normal;font-size:12px;color:var(--mut)}
 .packs button[aria-checked=true]{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue) inset;background:#f3f6fb}.packs button:disabled{opacity:.45;cursor:not-allowed}.packs button:focus-visible{outline:3px solid var(--mus);outline-offset:2px}
 .price small{font-family:var(--f);font-size:13px;color:var(--mut)}a.add{text-decoration:none;display:inline-block}.vrow{display:flex;align-items:center;gap:6px;margin:2px 0}.vrow span{min-width:62px}
+.pc .bt .price{white-space:nowrap;font-size:20px}.pc .bt{gap:8px}@media (max-width:720px){.pc .bt{flex-wrap:wrap}.pc .bt .price{font-size:18px}}
