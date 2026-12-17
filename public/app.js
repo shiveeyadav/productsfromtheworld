@@ -42,17 +42,28 @@ const card = p => `<div class="pc"><a class="im" href="/p/${p.slug}" data-nav ar
 const bindAdd = () => $$('[data-add]').forEach(b => b.onclick = () => add(b.dataset.add));
 
 // ---------- pages ----------
+const firstMatch = (res, pool) => { const out = []; for (const re of res) { const p = pool.find(x => re.test(x.name) && x.img && !soldOut(x) && !out.includes(x)); if (p) out.push(p); } return out; };
+const HERO = [/sardines in olive oil/i, /olive oil classico extra virgin 750/i, /delta gold espresso|delta chavena filter/i, /regina chocolate/i, /compal.*peach|compal.*orange/i, /pastel|palmier/i];
+const PICKS = [/bom petisco tuna in olive oil 120/i, /gallo olive oil classico extra virgin 750/i, /delta gold espresso/i, /feijoada/i, /qta jugais honey/i, /piri piri hot sauce 100/i, /sumol orange/i, /panicruzeiro palmiers 175/i, /macarico black olives/i, /cuetara maria biscuits/i, /dom duarte francesinha/i, /regina chocolate orange/i];
+const saving = p => { const s = VS(p).find(v => v.n === 1), b = VS(p)[VS(p).length - 1]; return s && b.n > 1 && b.stock !== 0 ? Math.round((1 - b.price / b.n / s.price) * 100) : 0; };
 function home() {
-  const pt = C.countries.find(c => c.k === 'pt'), feat = C.products.filter(p => p.featured).concat(C.products.filter(p => !p.featured)).filter(p => !soldOut(p)).slice(0, 8);
+  const pt = C.countries.find(c => c.k === 'pt'), live = C.products.filter(p => !soldOut(p));
+  const hero = firstMatch(HERO, live), picks = firstMatch(PICKS, live).concat(live.filter(p => p.featured)).filter((p, i, a) => a.indexOf(p) === i).slice(0, 8);
+  const deals = live.filter(p => saving(p) >= 10).sort((a, b) => saving(b) - saving(a)).slice(0, 4);
+  const rimg = k => (live.find(p => p.range === k && p.img) || {}).img;
   $('#view').innerHTML = `<section class="hero"><div><h1>Good food, from the places it's made.</h1><p>Tinned fish, olive oil, biscuits, Delta coffee, Compal juices and the ready meals Portuguese families grow up with. More countries coming soon.</p>
-      <div class="row"><a class="btn go" href="/shop" data-nav>Shop all products</a><a class="btn" href="/shop?country=pt" data-nav>🇵🇹 From Portugal</a></div></div>
-    <div class="azul" role="img" aria-label="Portuguese azulejo tile pattern"><div class="stamp"><span class="fl">🇵🇹</span><div><b>Now in: Portugal</b><span class="dim">${pt ? pt.count + ' products' : 'Products arriving soon'} · free UK delivery</span></div></div></div></section>
+      <div class="row"><a class="btn go" href="/shop" data-nav>Shop all products</a><a class="btn" href="/shop?country=pt" data-nav>🇵🇹 From Portugal</a></div>
+      <ul class="hl"><li><b>${pt ? pt.count : C.products.length}</b> products</li><li><b>Free</b> UK delivery</li><li><b>${C.pct}% off</b> over £${C.over}</li></ul></div>
+    <div class="azul" role="img" aria-label="Portuguese products on an azulejo tile background">${hero.map((p, i) => `<a class="tile t${i}" href="/p/${p.slug}" data-nav aria-label="${esc(p.name)}"><img src="${esc(p.img)}" alt=""></a>`).join('')}
+      <div class="stamp"><span class="fl">🇵🇹</span><div><b>Now in: Portugal</b><span class="dim">${pt ? pt.count + ' products' : 'Products arriving soon'} · free UK delivery</span></div></div></div></section>
   <section class="sec"><div class="perks"><div class="perk"><b>Free delivery</b><p>On every order, anywhere in the UK. No minimum.</p></div><div class="perk"><b>${C.pct}% off over £${C.over}</b><p>Taken off your whole basket automatically at checkout.</p></div><div class="perk"><b>The real thing</b><p>Brands bought in their home country, not copies made for export.</p></div></div></section>
-  <section class="sec"><div class="sech"><h2>Shop by country</h2><a href="/shop" data-nav>All countries →</a></div><div class="countries">
+  <section class="sec" id="ranges"><div class="sech"><h2>Shop by range</h2><a href="/shop" data-nav>All products →</a></div><div class="ranges">${C.ranges.map(r => { const im = rimg(r.k); return `<a class="rng" href="/shop?range=${r.k}" data-nav><span class="ri">${im ? `<img src="${esc(im)}" alt="" loading="lazy">` : `<i>${r.i}</i>`}</span><b>${esc(r.n)}</b><span>${r.count} product${r.count === 1 ? '' : 's'}</span></a>`; }).join('') || '<p class="dim">Products are being added.</p>'}</div></section>
+  ${picks.length ? `<section class="sec"><div class="sech"><h2>Portuguese favourites</h2><a href="/shop" data-nav>See everything →</a></div><div class="grid">${picks.map(card).join('')}</div></section>` : ''}
+  <section class="sec"><div class="band"><div><h2>${C.pct}% off your whole order over £${C.over}</h2><p>Fill the cupboard: the discount comes off automatically at checkout, and delivery is always free.</p></div><a class="btn" href="/shop" data-nav>Start shopping</a></div></section>
+  ${deals.length ? `<section class="sec"><div class="sech"><h2>Save more by the pack</h2><a href="/shop?sort=low" data-nav>All products →</a></div><div class="grid">${deals.map(p => card(p).replace('<span class="fl">', `<span class="sv">Save ${saving(p)}%</span><span class="fl">`)).join('')}</div></section>` : ''}
+  <section class="sec"><div class="sech"><h2>Shop by country</h2></div><div class="countries">
     ${C.countries.map(c => `<a class="cty" href="/shop?country=${c.k}" data-nav><span class="fl">${c.f}</span><b>${esc(c.n)}</b><span>${c.count} product${c.count === 1 ? '' : 's'}</span></a>`).join('')}
-    ${SOON.filter(([k]) => !C.countries.some(c => c.k === k)).slice(0, Math.max(1, 4 - C.countries.length)).map(([, n, f]) => `<div class="cty soon"><span class="fl">${f}</span><b>${n}</b><span>Coming soon</span></div>`).join('')}</div></section>
-  <section class="sec" id="ranges"><div class="sech"><h2>Shop by range</h2></div><div class="ranges">${C.ranges.map(r => `<a class="rng" href="/shop?range=${r.k}" data-nav><i>${r.i}</i><b>${esc(r.n)}</b><span>${r.count} product${r.count === 1 ? "" : "s"}</span></a>`).join('') || '<p class="dim">Products are being added.</p>'}</div></section>
-  ${feat.length ? `<section class="sec"><div class="sech"><h2>Popular right now</h2><a href="/shop" data-nav>See everything →</a></div><div class="grid">${feat.map(card).join('')}</div></section>` : ''}`;
+    ${SOON.filter(([k]) => !C.countries.some(c => c.k === k)).slice(0, Math.max(1, 4 - C.countries.length)).map(([, n, f]) => `<div class="cty soon"><span class="fl">${f}</span><b>${n}</b><span>Coming soon</span></div>`).join('')}</div></section>`;
   bindAdd();
 }
 function shop() {
