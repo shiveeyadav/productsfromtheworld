@@ -15,6 +15,8 @@ const OVER = +(process.env.DISCOUNT_OVER || 100), PCT = +(process.env.DISCOUNT_P
 const DB_FILE = path.join(DATA_DIR, 'db.json');
 let db = { products: {}, orders: {}, sessions: {}, countries: {}, ranges: {} };
 try { db = { ...db, ...JSON.parse(fs.readFileSync(DB_FILE, 'utf8')) }; } catch (_) {}
+// first start: load the starting catalogue (Amazon food listings, 17 Dec 2026) so the shop is never empty
+if (!Object.keys(db.products).length) try { const seed = JSON.parse(fs.readFileSync(path.join(__dirname, 'seed', 'catalog.json'), 'utf8')); for (const p of seed) db.products[p.id] = p; } catch (_) {}
 let saveT; const save = () => { clearTimeout(saveT); saveT = setTimeout(() => { fs.writeFileSync(DB_FILE + '.tmp', JSON.stringify(db)); fs.renameSync(DB_FILE + '.tmp', DB_FILE); }, 150); };
 const id = (n = 8) => crypto.randomBytes(n).toString('base64url');
 const clean = (s, n) => String(s ?? '').replace(/[\u0000-\u0008\u000b-\u001f]/g, '').trim().slice(0, n);
