@@ -43,12 +43,12 @@ const bindAdd = () => $$('[data-add]').forEach(b => b.onclick = () => add(b.data
 
 // ---------- pages ----------
 const firstMatch = (res, pool) => { const out = []; for (const re of res) { const p = pool.find(x => re.test(x.name) && x.img && !soldOut(x) && !out.includes(x)); if (p) out.push(p); } return out; };
-const HERO = [/sardines in olive oil/i, /olive oil classico extra virgin 750/i, /delta gold espresso|delta chavena filter/i, /regina chocolate/i, /compal.*peach|compal.*orange/i, /pastel|palmier/i];
+const HERO = [/sardines in (?:olive|vegetable) oil/i, /gallo .*olive oil/i, /delta gold espresso|delta chavena filter/i, /regina chocolate/i, /compal.*peach|compal.*orange/i, /pastel|palmier/i];
 const PICKS = [/bom petisco tuna in olive oil 120/i, /gallo olive oil classico extra virgin 750/i, /delta gold espresso/i, /feijoada/i, /qta jugais honey/i, /piri piri hot sauce 100/i, /sumol orange/i, /panicruzeiro palmiers 175/i, /macarico black olives/i, /cuetara maria biscuits/i, /dom duarte francesinha/i, /regina chocolate orange/i];
 const saving = p => { const s = VS(p).find(v => v.n === 1), b = VS(p)[VS(p).length - 1]; return s && b.n > 1 && b.stock !== 0 ? Math.round((1 - b.price / b.n / s.price) * 100) : 0; };
 function home() {
   const pt = C.countries.find(c => c.k === 'pt'), live = C.products.filter(p => !soldOut(p));
-  const hero = firstMatch(HERO, live), picks = firstMatch(PICKS, live).concat(live.filter(p => p.featured)).filter((p, i, a) => a.indexOf(p) === i).slice(0, 8);
+  const picks0 = firstMatch(PICKS, live), hero = firstMatch(HERO, live).concat(picks0).filter((p, i, a) => a.indexOf(p) === i).slice(0, 6), picks = picks0.concat(live.filter(p => p.featured)).filter((p, i, a) => a.indexOf(p) === i).slice(0, 8);
   const deals = live.filter(p => saving(p) >= 10).sort((a, b) => saving(b) - saving(a)).slice(0, 4);
   const rimg = k => (live.find(p => p.range === k && p.img) || {}).img;
   $('#view').innerHTML = `<section class="hero"><div><h1>Good food, from the places it's made.</h1><p>Tinned fish, olive oil, biscuits, Delta coffee, Compal juices and the ready meals Portuguese families grow up with. More countries coming soon.</p>
