@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Products from the World — authentic food from Portugal and beyond</title>
+<meta name="description" content="Authentic food from Portugal and more countries, delivered free across the UK. Tinned fish, olive oil, sweets, coffee and more. 25% off orders over £100.">
+<meta property="og:title" content="Products from the World"><meta property="og:description" content="Authentic food from Portugal and beyond. Free UK delivery.">
+<meta name="theme-color" content="#1f4e8c">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="promo">Free UK delivery on every order · <b>25% off</b> orders over £100</div>
+<header class="hd"><a class="logo" href="/" data-nav><img src="/icon.svg" alt="" width="34" height="34"><span>Products <i>from the</i> World</span></a>
+  <nav class="nav" aria-label="Shop"><a href="/shop" data-nav>Shop all</a><a href="/shop?country=pt" data-nav>Portugal</a><a href="/#ranges" data-nav>Ranges</a><a href="/delivery" data-nav>Delivery</a></nav>
+  <form class="search" id="sf" role="search"><input id="sq" type="search" placeholder="Search sardines, olive oil…" aria-label="Search products"></form>
+  <button class="bag" id="bag" aria-label="Open basket">🧺 <span id="bagn">0</span></button></header>
+<main id="view" tabindex="-1"></main>
+<footer class="ft"><div><a class="logo" href="/" data-nav><img src="/icon.svg" alt="" width="28" height="28"><span>Products <i>from the</i> World</span></a><p>Authentic food from the places it comes from. Starting with Portugal.</p></div>
+  <div><b>Shop</b><a href="/shop" data-nav>All products</a><a href="/shop?country=pt" data-nav>From Portugal</a><a href="/shop?sort=new" data-nav>New in</a></div>
+  <div><b>Help</b><a href="/delivery" data-nav>Delivery & returns</a><a href="/about" data-nav>About us</a><a href="/contact" data-nav>Contact</a></div>
+  <div><b>Good to know</b><p>Prices include VAT where it applies. Free delivery on every UK order.</p></div></footer>
+<aside class="drawer" id="drawer" aria-label="Basket" hidden><div class="dbg" id="dbg"></div><div class="dpanel" id="dpanel"></div></aside>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="/app.js"></script>
+</body>
+</html>

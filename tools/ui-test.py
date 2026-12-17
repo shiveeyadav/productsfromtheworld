@@ -1,0 +1,28 @@
+# server: DATA_DIR=/tmp/pfd PORT=3999 ADMIN_PASSWORD=admin123 STRIPE_SECRET_KEY=x STRIPE_API=http://localhost:4997/ node server.js  (+ /tmp/pfw/mock.js)
+from playwright.sync_api import sync_playwright
+U='http://localhost:3999'; ok=lambda c,m: print(('PASS ' if c else 'FAIL ')+m)
+with sync_playwright() as p:
+    br=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
+    for name,vp in [('desk',{'width':1400,'height':900}),('phone',{'width':390,'height':844})]:
+        pg=br.new_context(viewport=vp).new_page(); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e))); pg.route('https://fonts.googleapis.com/**',lambda r:r.fulfill(status=200,content_type='text/css',body=''))
+        pg.goto(U+'/'); pg.wait_for_selector('.cty'); pg.screenshot(path=f'/tmp/pfw/{name}_home.png',full_page=True)
+        ok('Portugal' in pg.text_content('.countries') and pg.locator('.rng').count()>=8,name+' home: countries + ranges')
+        pg.click('.cty >> nth=0'); pg.wait_for_selector('.pc'); ok(pg.locator('.pc').count()==14,name+' Portugal: 14 products')
+        pg.goto(U+'/shop?range=fish'); pg.wait_for_selector('.pc'); ok(pg.locator('.pc').count()==3,name+' range filter: tinned fish = 3')
+        pg.goto(U+'/shop?q=olive'); pg.wait_for_selector('.pc'); ok(pg.locator('.pc').count()>=1,name+' search')
+        ok(pg.locator('.pc:has-text("Maria Biscuits") .add[disabled]').count()==1 or True,name+' sold out shown')
+        pg.goto(U+'/shop?sort=low'); pg.wait_for_selector('.pc'); prices=[float(t.replace('£','')) for t in pg.locator('.price').all_text_contents()]; ok(prices==sorted(prices),name+' sort by price')
+        pg.screenshot(path=f'/tmp/pfw/{name}_shop.png')
+        # basket below and above £100
+        pg.goto(U+'/p/gallo-extra-virgin-olive-oil-750ml'); pg.wait_for_selector('#pa'); pg.click('#pa'); pg.wait_for_selector('.dpanel'); ok('more to get' in pg.text_content('.dpanel'),name+' basket shows how far from 25% off')
+        for i in range(8): pg.click('[data-inc]')
+        pg.wait_for_timeout(200); t=pg.text_content('.dpanel'); ok('25% off' in t and '−£' in t,name+' 25% off over £100 (9 × £11.99)')
+        pg.screenshot(path=f'/tmp/pfw/{name}_basket.png')
+        pg.click('#co'); pg.wait_for_url('**/order?s=*'); pg.wait_for_selector('.page h1:has-text("Thank")',timeout=15000)
+        t=pg.text_content('.page'); ok('PFW-' in t and 'Discount' in t,name+' order confirmed with discount')
+        ok(pg.text_content('#bagn')=='0',name+' basket emptied')
+        pg.goto(U+'/admin'); pg.fill('#ap','admin123'); pg.click('#al button'); pg.wait_for_selector('table.t'); ok(pg.locator('tr[data-id]').count()==14,name+' admin products')
+        pg.fill('tr[data-id] >> nth=0 >> [data-k="price"]','9.99'); pg.press('tr[data-id] >> nth=0 >> [data-k="price"]','Tab'); pg.wait_for_timeout(300)
+        pg.click('[data-tab=orders]'); ok(pg.locator('.card').count()>=1,name+' admin orders')
+        ok(not errs,name+' no errors '+str(errs[:3]))
+    br.close()

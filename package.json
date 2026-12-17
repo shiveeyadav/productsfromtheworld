@@ -1,0 +1,1 @@
+{ "name": "productsfromtheworld", "version": "0.1.0", "private": true, "description": "Products from the World - UK food webstore by country and range", "main": "server.js", "scripts": { "start": "node server.js" }, "engines": { "node": ">=18" }, "dependencies": {} }

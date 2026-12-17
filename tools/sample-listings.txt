@@ -1,0 +1,15 @@
+item-name	item-description	listing-id	seller-sku	price	quantity	open-date	image-url	item-is-marketplace	product-id-type	zshop-shipping-fee	item-note	item-condition	zshop-category1	zshop-browse-path	zshop-storefront-feature	asin1	asin2	asin3	will-ship-internationally	expedited-shipping	zshop-boldface	product-id	bid-for-featured-placement	add-delete	pending-quantity	fulfillment-channel	merchant-shipping-group	status
+Bom Petisco Tuna in Olive Oil 120g		L0	BP-TUNA-01	3.49	25	2026-11-20		y	1			11				B0TUNA0001							B0TUNA0001				DEFAULT	Migrated Template
+Ramirez Sardines in Tomato Sauce 125g		L1	RAM-SAR-02	2.99	40	2026-11-20		y	1			11				B0SARD0002							B0SARD0002				DEFAULT	Migrated Template
+Gallo Extra Virgin Olive Oil 750ml		L2	GAL-OIL-75	11.99	12	2026-11-20		y	1			11				B0OLIV0003							B0OLIV0003				DEFAULT	Migrated Template
+Delta Cafés Gold Ground Coffee 220g		L3	DEL-COF-22	6.49	30	2026-11-20		y	1			11				B0COFF0004							B0COFF0004				DEFAULT	Migrated Template
+Maria Biscuits Cuetara 800g		L4	CUE-BIS-80	4.29	0	2026-11-20		y	1			11				B0BISC0005							B0BISC0005				DEFAULT	Migrated Template
+Licor Beirão 700ml		L5	BEI-LIC-70	24.99	5	2026-11-20		y	1			11				B0LICO0006							B0LICO0006				DEFAULT	Migrated Template
+Piri Piri Sauce Hot 250ml		L6	PIR-SAU-25	3.99	20	2026-11-20		y	1			11				B0PIRI0007							B0PIRI0007				DEFAULT	Migrated Template
+Queijo da Serra Cheese 1kg		L7	SER-QUE-10	34.90	3	2026-11-20		y	1			11				B0QUEI0008							B0QUEI0008				DEFAULT	Migrated Template
+Bacalhau Salted Cod Loins 1kg		L8	BAC-COD-10	29.99	8	2026-11-20		y	1			11				B0BACA0009							B0BACA0009				DEFAULT	Migrated Template
+Compal Peach Nectar 1L		L9	COM-NEC-01	2.49	50	2026-11-20		y	1			11				B0COMP0010							B0COMP0010				DEFAULT	Migrated Template
+Arroz Carolino Cigala 1kg		L10	CIG-ARR-01	3.29	35	2026-11-20		y	1			11				B0ARRO0011							B0ARRO0011				DEFAULT	Migrated Template
+Mel Honey from Alentejo 500g		L11	MEL-ALE-05	8.99	15	2026-11-20		y	1			11				B0MELH0012							B0MELH0012				DEFAULT	Migrated Template
+Portuguese Gift Box Hamper		L12	GIFT-PT-01	49.99	4	2026-11-20		y	1			11				B0GIFT0013							B0GIFT0013				DEFAULT	Migrated Template
+Inactive Thing		L13	OLD-1	1.00	0	2026-11-20		y	1			11				B0OLD00014							B0OLD00014				DEFAULT	Migrated Template
