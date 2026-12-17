@@ -23,22 +23,42 @@ const pence = n => Math.round(+n * 100);
 
 // ---------- countries and ranges ----------
 const COUNTRIES = { pt: ['Portugal', '🇵🇹'], es: ['Spain', '🇪🇸'], it: ['Italy', '🇮🇹'], fr: ['France', '🇫🇷'], gr: ['Greece', '🇬🇷'], br: ['Brazil', '🇧🇷'], in: ['India', '🇮🇳'], jp: ['Japan', '🇯🇵'], mx: ['Mexico', '🇲🇽'], tr: ['Turkey', '🇹🇷'], de: ['Germany', '🇩🇪'], pl: ['Poland', '🇵🇱'], gb: ['United Kingdom', '🇬🇧'], us: ['USA', '🇺🇸'], th: ['Thailand', '🇹🇭'], cn: ['China', '🇨🇳'], kr: ['Korea', '🇰🇷'], lb: ['Lebanon', '🇱🇧'], ma: ['Morocco', '🇲🇦'], ng: ['Nigeria', '🇳🇬'] };
-const RANGES = [ // [key, name, icon, keywords used to sort imported products]
-  ['fish', 'Tinned fish & seafood', '🐟', /sardin|tuna|atum|mackerel|cavala|octopus|polvo|squid|lula|cod|bacalh|anchov|fish|peixe|mussel|mexilh|clam|ameij|conserv|seafood|eel|enguia|salmon/i],
-  ['oil', 'Olive oil & vinegar', '🫒', /olive oil|azeite|vinegar|vinagre|oil\b/i],
-  ['olives', 'Olives & preserves', '🫙', /olive|azeitona|pickle|preserve|tremo|lupin/i],
-  ['sweets', 'Sweets & biscuits', '🍪', /biscuit|bolacha|cookie|chocolate|sweet|doce|candy|caramel|wafer|pastel|cake|bolo|torr[aã]o|nougat|marzipan|ovos moles|sugar|açúcar|jam\b/i],
-  ['spreads', 'Jams, honey & spreads', '🍯', /jam|compota|marmalade|marmelada|honey|mel\b|spread|doce de|quince/i],
-  ['coffee', 'Coffee & tea', '☕', /coffee|caf[eé]|tea\b|ch[aá]\b|infusion|delta|nicola/i],
-  ['spices', 'Spices & sauces', '🌶️', /piri|peri|spice|tempero|sauce|molho|salt\b|sal\b|pepper|pimenta|paprika|massa de|seasoning|garlic|alho|herb/i],
-  ['pantry', 'Rice, pasta & pantry', '🍚', /rice|arroz|pasta|massa|flour|farinha|bean|feij|chickpea|grão|soup|sopa|cereal|bread|p[aã]o|cracker|tosta/i],
-  ['cheese', 'Cheese & charcuterie', '🧀', /cheese|queijo|chouri|sausage|salami|presunto|ham\b|enchido|alheira|chorizo/i],
-  ['drinks', 'Drinks', '🥤', /juice|sumo|soda|water|água|drink|beverage|lemonade|sumol|compal|wine|vinho|port\b|beer|cerveja|liqueur|licor/i],
-  ['snacks', 'Snacks', '🥨', /snack|crisp|chips|batata frita|nut|amendo|almond|amêndoa|seed|popcorn|pretzel/i],
-  ['gifts', 'Gift boxes', '🎁', /gift|hamper|box|cabaz|selection|kit\b|pack of|assort/i],
+const RANGES = [ // [key, name, icon] in the order shown on the site
+  ['fish', 'Tinned fish & seafood', '🐟'], ['meals', 'Ready meals', '🍲'], ['oil', 'Olive oil & vinegar', '🫒'], ['olives', 'Olives & preserves', '🫙'],
+  ['sweets', 'Biscuits, cakes & sweets', '🍪'], ['spreads', 'Jams & honey', '🍯'], ['baking', 'Baking & desserts', '🍮'], ['breakfast', 'Breakfast & cereals', '🥣'],
+  ['dairy', 'Milk & cream', '🥛'], ['pantry', 'Rice, pasta & tins', '🥫'], ['sauces', 'Herbs, spices & sauces', '🌶️'], ['coffee', 'Coffee & tea', '☕'],
+  ['drinks', 'Juices, water & soft drinks', '🥤'], ['snacks', 'Crisps & snacks', '🥨'], ['meat', 'Sausages & charcuterie', '🌭'], ['cheese', 'Cheese', '🧀'], ['wine', 'Wine & port', '🍷'], ['gifts', 'Gift boxes', '🎁'],
 ];
-const guessRange = name => (RANGES.find(r => r[3].test(name)) || ['pantry'])[0];
+// how imported products are sorted into ranges: the first rule that matches the name wins, so the order matters
+const RULES = [
+  ['meals', /ready meal|feijoada|\bstew\b|chispalhada|dobrada|tripas|cozido|rancho|caldeirada|bolognese|bolonhesa|meatball|alm[oô]ndega|jardineira|m[aã]o de vaca|cow's hooves|[aà] brasileira|sopa da pedra|gizzard stew/i],
+  ['fish', /sardin|tuna|atum|mackerel|cavala|octopus|polvo|squid|lula|bacalh|\bcod\b|codfish|anchov|\bfish|peixe|shellfish|mussel|mexilh|clam|ameij|seafood|\beel\b|enguia|salmon|salm[aã]o/i],
+  ['spreads', /\bjam\b|pera c\.?\s?vinho|doce p\/queijo|compota|marmalade|honey|\bmel\b|spread|nutella|doce de (?:tomate|ab[oó]bora|morango|pera|laranja)/i],
+  ['baking', /cake mix|preparado/i],
+  ['sweets', /biscuit|bolacha|cracker|wafer|cookie|palmier|queijadinha|speculoos|savoiardi|muffin|bolos? de|pasteis|pastel|\bcakes?\b(?! mix)|mimos de|lollipop|candy|\bgum\b|chewy|chocolate (?:passion|orange|strawberry|pineapple|flavour)|regina|torr[aã]o|nougat|marzipan/i],
+  ['wine', /\bwine\b(?! vinegar)|\bvinho\b|\bport wine\b|licor|liqueur/i],
+  ['coffee', /coffee|caf[eé]\b|cevada|barley|mokambo|bolero|\btea\b|\bch[aá]\b|chicory|cavalinha/i],
+  ['drinks', /juice|nectar|n[eé]ctar|sumol|santal|frutea|frize|pedras salgadas|guaran[aá]|b!\s?monada|ice drink|mineral water|\bluso\b|carvalhelhos|(?<!of )\bsoda\b|lemonade|instant drink|compal (?:nectar|100%|vital|multifruits|guava|orange|peach|red fruits|rocha|from)/i],
+  ['snacks', /crisps?\b|chips|batata|popcorn|pretzel|\bnuts\b|\balmonds?\b|peanut|amendoim|pevides de/i],
+  ['dairy', /yogolino/i],
+  ['breakfast', /cereal|cerelac|estrelitas|nestum|pensal|muesli|granola|corn flakes|rusk/i],
+  ['dairy', /\bmilk\b|leite(?! creme)|yog|\bcream\b|\bnatas?\b|butter\b(?! cookie| bean)|galao|gal[aã]o/i],
+  ['baking', /pudding|pudim|mousse|leite creme|chantilly|jelly|gelatina|cake mix|preparado|arroz doce|liquid caramel|caramelo l[ií]quido|flan|baba de camelo|doce de ovos|flour|farinha|maizena|fuba|sugar|a[cç][uú]car|cocoa powder|cooking chocolate|chocolate powder|(?:cooking|culinary).{0,25}chocolate|white chocolate|granulated chocolate|yeast|fermento|baking|bicarbonate|vanilla (?:pod|powder)/i],
+  ['olives', /olive(?! oil)|azeitona|pickle|tremo[cç]|lupin|goiabada|guava paste|marmelada|quince/i],
+  ['oil', /olive oil|azeite|vinegar|vinagre|\boil\b|[oó]leo/i],
+  ['sauces', /piri|peri|jindungo|spice|tempero|sauce|molho|\bsalt\b|\bsal\b|pepper|pimenta|pimento|paprika|colorau|massa de|seasoning|mayonnaise|maionese|ketchup|mustard|mostarda|stock|caldo|oregano|oreg[aã]os|cinnamon|canela|nutmeg|noz moscada|vanilla|baunilha|turmeric|curry|caril|bay leaves|louro|clove|cravinho|aniseed|erva doce|garlic|chil(?:l)?i/i],
+  ['pantry', /\brice\b|arroz|pasta|massa|noodle|spaghetti|macarr|esparguete|risoni|bean|feij|chickpea|gr[aã]o|soup|sopa|mushroom|cogumelo|tomato|tomate|ervilha|\bpeas?\b|breadcrumb|p[aã]o ralado/i],
+  ['meat', /chouri|sausage|salsicha|frankfurter|salami|presunto|\bham\b|enchido|alheira|chorizo|paio|morcela|farinheira/i],
+  ['cheese', /cheese|queijo/i],
+  ['gifts', /gift|hamper|cabaz/i],
+];
+const guessRange = name => (RULES.find(r => r[1].test(name)) || ['pantry'])[0];
 const rangeName = k => (RANGES.find(r => r[0] === k) || [k, k])[1];
+// one product, several pack sizes: Amazon SKUs like PTG-10121-X6 / PTG-10121-B01N245BLM / TREVI-CHIS-X12 share the part before the last suffix
+const groupKey = sku => String(sku || '').replace(/-(?:X\d+|B0[A-Z0-9]{8}|EAN|\d{8,14})$/i, '');
+const packOf = (sku, name) => { let m = String(sku).match(/-X(\d+)$/i) || String(name).match(/pack of (\d+)/i) || String(name).match(/\b(\d+) ?x ?\d/i); return m ? Math.max(1, +m[1]) : 1; };
+const baseName = n => String(n).replace(/Ã‚\s?|Â/g, ' ').replace(/\s*\(pack of \d+\)/i, '').replace(/,?\s*pack of \d+/i, '').replace(/\b\d+ ?x ?(?=\d)/i, '').replace(/\s*-\s*(portuguese food|imported from portugal)\s*$/i, '').replace(/\s*\((?:\s*)\)/g, '').replace(/\s{2,}/g, ' ').replace(/[\s,-]+$/, '').trim();
+const sizeOf = n => { const m = String(n).match(/(\d+(?:[.,]\d+)?\s?(?:kg|gr|g|ml|cl|l))\b/i); return m ? m[1].replace(/\s/, '').replace(/gr$/i, 'g') : ''; };
 
 // ---------- product import (Amazon reports / flat files / CSV) ----------
 function parseTable(text) {
@@ -60,36 +80,61 @@ function importRows(text, defaults) {
     asin: col('asin1', 'asin'), ean: col('external_product_id', 'product_id', 'ean', 'gtin', 'barcode'), img: col('main_image_url', 'main_product_image_locator', 'image_url', 'image'), brand: col('brand_name', 'brand'), desc: col('product_description', 'item_description', 'description'),
     b1: col('bullet_point1', 'bullet_point'), b2: col('bullet_point2'), b3: col('bullet_point3'), country: col('country_of_origin', 'country'), range: col('range', 'category'), weight: col('item_weight', 'net_content', 'size_name', 'size'), status: col('status') };
   if (c.name < 0 || c.price < 0) throw new Error('The file needs a name column and a price column.');
-  const ccode = v => { v = String(v || '').trim().toLowerCase(); if (COUNTRIES[v]) return v; const f = Object.entries(COUNTRIES).find(([, [n]]) => n.toLowerCase() === v); return f ? f[0] : null; };
-  let added = 0, updated = 0, skipped = 0;
+  const only = (defaults.only || '').split(',').map(x => x.trim().toUpperCase()).filter(Boolean);
+  let skipped = 0; const groups = new Map();
   for (const r of rows.slice(hi + 1)) {
-    const g = k => (c[k] >= 0 ? clean(r[c[k]], 4000) : ''); const name = g('name'), price = parseFloat(g('price').replace(/[£,]/g, '').replace(/[^0-9.]/g, ''));
-    if (!name || !(price > 0) || /^(inactive|incomplete)$/i.test(g('status'))) { skipped++; continue; }
-    const sku = g('sku') || g('asin') || slug(name), ex = Object.values(db.products).find(p => p.sku === sku);
+    const g = k => (c[k] >= 0 ? clean(r[c[k]], 4000) : ''); const name = g('name').replace(/Ã‚\s?|Â/g, ' ').replace(/\s{2,}/g, ' ').trim(), price = parseFloat(g('price').replace(/[£,]/g, '').replace(/[^0-9.]/g, ''));
+    const sku = g('sku') || g('asin') || slug(name);
+    if (!name || !(price > 0) || /^(inactive|incomplete)$/i.test(g('status')) || (only.length && !only.some(o => sku.toUpperCase().startsWith(o)))) { skipped++; continue; }
+    const qty = g('qty'), key = groupKey(sku);
+    const v = { sku, n: packOf(sku, name), price: Math.round(price * 100) / 100, asin: g('asin'), stock: qty === '' ? null : /amazon|afn|fba/i.test(qty) ? null : Math.max(0, parseInt(qty) || 0), name, g };
+    if (!groups.has(key)) groups.set(key, []); groups.get(key).push(v);
+  }
+  let added = 0, updated = 0;
+  for (const [key, vs0] of groups) {
+    const byN = new Map(); for (const v of vs0) { const o = byN.get(v.n); if (!o || (/-X\d+$/i.test(v.sku) && !/-X\d+$/i.test(o.sku))) byN.set(v.n, v); } // one listing per pack size
+    const vs = [...byN.values()].sort((x, y) => x.n - y.n), lead = vs.filter(v => /-X\d+$/i.test(v.sku))[0] || vs[0], g = lead.g;
+    const ex = Object.values(db.products).find(p => p.group === key || (!p.group && p.sku === lead.sku));
     const p = ex || { id: id(6), created: Date.now(), visible: true, country: defaults.country || 'pt', range: null };
-    p.sku = sku; p.name = name.slice(0, 200); p.price = Math.round(price * 100) / 100; p.asin = g('asin') || p.asin || ''; p.ean = g('ean') || p.ean || ''; p.brand = g('brand') || p.brand || '';
-    if (g('desc')) p.desc = g('desc').replace(/<[^>]+>/g, ' ').slice(0, 3000); const bullets = ['b1', 'b2', 'b3'].map(g).filter(Boolean); if (bullets.length) p.bullets = bullets;
-    if (g('img') && /^https?:\/\//.test(g('img'))) p.imgUrl = g('img'); if (g('weight')) p.size = g('weight').slice(0, 40);
-    const qty = g('qty'); p.stock = qty === '' ? (p.stock ?? null) : /amazon|afn|fba/i.test(qty) ? null : Math.max(0, parseInt(qty) || 0);
-    p.country = ccode(g('country')) || p.country || defaults.country || 'pt'; p.range = (g('range') && RANGES.some(x => x[0] === g('range')) ? g('range') : null) || p.range || guessRange(name + ' ' + (p.brand || ''));
+    const name = baseName(lead.name).slice(0, 200) || lead.name;
+    p.group = key; p.sku = lead.sku; p.name = p.nameLocked ? p.name : name; p.asin = lead.asin || p.asin || ''; p.ean = g('ean') || p.ean || ''; p.brand = g('brand') || p.brand || '';
+    p.variants = vs.map(v => ({ sku: v.sku, n: v.n, price: v.price, stock: v.stock, asin: v.asin })); p.price = Math.min(...vs.map(v => v.price)); p.stock = vs.every(v => v.stock === null) ? null : vs.reduce((t, v) => t + (v.stock || 0), 0);
+    if (g('desc')) p.desc = g('desc').replace(/<[^>]+>/g, ' ').replace(/^\s*\d+\s*x\s*/i, '').replace(/\s*Supplied by .*?\b[A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2}\b\.?/, '').replace(/\s{2,}/g, ' ').trim().slice(0, 3000);
+    const bullets = ['b1', 'b2', 'b3'].map(g).filter(Boolean); if (bullets.length) p.bullets = bullets;
+    if (g('img') && /^https?:\/\//.test(g('img'))) p.imgUrl = g('img'); p.size = (g('weight') || sizeOf(name) || p.size || '').slice(0, 40);
+    const cc = v => { v = String(v || '').trim().toLowerCase(); if (COUNTRIES[v]) return v; const f = Object.entries(COUNTRIES).find(([, [n]]) => n.toLowerCase() === v); return f ? f[0] : null; };
+    p.country = cc(g('country')) || p.country || defaults.country || 'pt'; p.range = (g('range') && RANGES.some(x => x[0] === g('range')) ? g('range') : null) || (p.rangeLocked ? p.range : null) || guessRange(name);
     if (!p.slug) { let s = slug(name), i = 2; while (Object.values(db.products).some(x => x.slug === s && x.id !== p.id)) s = slug(name) + '-' + i++; p.slug = s; }
     p.updated = Date.now(); if (!ex) { db.products[p.id] = p; added++; } else updated++;
   }
   save(); return { added, updated, skipped, total: Object.keys(db.products).length };
 }
-async function cacheImage(p) { // keep a copy of each product photo on our own server
-  if (!p.imgUrl || p.img) return; try { const r = await fetch(p.imgUrl, { signal: AbortSignal.timeout(15000) }); if (!r.ok) return; const b = Buffer.from(await r.arrayBuffer()); const ext = b[0] === 0x89 ? 'png' : b[0] === 0xff ? 'jpg' : b.slice(8, 12).toString() === 'WEBP' ? 'webp' : null; if (!ext) return;
-    const f = p.id + '-' + id(3) + '.' + ext; fs.writeFileSync(path.join(IMG, f), b); p.img = '/img/' + f; save(); } catch (_) {}
+async function grab(url, base) { // keep a copy of a product photo on our own server; returns its local path
+  try { const r = await fetch(url, { signal: AbortSignal.timeout(15000) }); if (!r.ok) return null; const b = Buffer.from(await r.arrayBuffer()); const ext = b[0] === 0x89 ? 'png' : b[0] === 0xff ? 'jpg' : b.slice(8, 12).toString() === 'WEBP' ? 'webp' : null; if (!ext) return null;
+    const f = base + '-' + id(3) + '.' + ext; fs.writeFileSync(path.join(IMG, f), b); return '/img/' + f; } catch (_) { return null; }
 }
-let imgQueue = false; async function fetchImages() { if (imgQueue) return; imgQueue = true; for (const p of Object.values(db.products)) if (p.imgUrl && !p.img) await cacheImage(p); imgQueue = false; }
-
+async function cacheImage(p) { if (p.imgUrl && !p.img) { const x = await grab(p.imgUrl, p.id); if (x) { p.img = x; save(); } } for (const v of p.variants || []) if (v.imgUrl && !v.img) { const x = await grab(v.imgUrl, p.id + '-' + v.n); if (x) { v.img = x; save(); } } }
+let imgQueue = false; async function fetchImages() { if (imgQueue) return; imgQueue = true; try { for (const p of Object.values(db.products)) if ((p.imgUrl && !p.img) || (p.variants || []).some(v => v.imgUrl && !v.img)) await cacheImage(p); } finally { imgQueue = false; } }
+// photos by SKU (e.g. read from Seller Central): { "PTG-10121-X3": "https://m.media-amazon.com/images/I/….jpg", … }
+function applyImages(map) {
+  const ok = u => typeof u === 'string' && /^https:\/\/m\.media-amazon\.com\/images\/I\/[\w%+.-]+\.(?:jpg|jpeg|png|webp)$/i.test(u);
+  const byKey = {}; for (const [sku, u0] of Object.entries(map || {})) { const u = Array.isArray(u0) ? u0[1] : u0; if (!ok(u)) continue; (byKey[groupKey(sku)] = byKey[groupKey(sku)] || {})[sku] = u; }
+  let n = 0; for (const p of Object.values(db.products)) { const own = byKey[p.group || groupKey(p.sku)] || {}; if (!Object.keys(own).length) continue;
+    for (const v of p.variants || []) if (own[v.sku] && v.imgUrl !== own[v.sku]) { v.imgUrl = own[v.sku]; v.img = null; }
+    const vs = p.variants || [], single = vs.find(v => v.n === 1 && own[v.sku]), lead = single ? own[single.sku] : own[p.sku] || (vs.find(v => own[v.sku]) ? own[vs.find(v => own[v.sku]).sku] : Object.values(own)[0]);
+    if (lead && p.imgUrl !== lead) { p.imgUrl = lead; p.img = null; n++; } }
+  save(); return n;
+}
 // ---------- cart pricing (always worked out on the server) ----------
+const variantsOf = p => (p.variants && p.variants.length ? p.variants : [{ sku: p.sku || p.id, n: 1, price: p.price, stock: p.stock ?? null }]);
+const packLabel = n => (n > 1 ? `Pack of ${n}` : 'Single');
 function quote(items) {
-  const lines = []; for (const it of (Array.isArray(items) ? items : []).slice(0, 100)) { const p = db.products[it.id]; const q = Math.max(1, Math.min(99, Math.round(+it.qty || 1))); if (!p || !p.visible) continue; if (p.stock !== null && p.stock !== undefined && p.stock < q) continue; lines.push({ p, q }); }
-  const sub = lines.reduce((n, l) => n + pence(l.p.price) * l.q, 0), disc = sub >= OVER * 100 ? Math.round(sub * PCT / 100) : 0;
+  const lines = []; for (const it of (Array.isArray(items) ? items : []).slice(0, 100)) { const p = db.products[it.id]; if (!p || !p.visible) continue; const vs = variantsOf(p), vi = Math.max(0, vs.findIndex(v => v.sku === it.v)), v = vs[vi];
+    const q = Math.max(1, Math.min(99, Math.round(+it.qty || 1))); if (v.stock !== null && v.stock !== undefined && v.stock < q) continue; lines.push({ p, v, vi, q }); }
+  const sub = lines.reduce((n, l) => n + pence(l.v.price) * l.q, 0), disc = sub >= OVER * 100 ? Math.round(sub * PCT / 100) : 0;
   return { lines, sub, disc, total: sub - disc };
 }
-const pubP = p => ({ id: p.id, slug: p.slug, name: p.name, price: p.price, country: p.country, range: p.range, brand: p.brand || '', size: p.size || '', img: p.img || p.imgUrl || null, stock: p.stock ?? null, featured: !!p.featured, desc: p.desc || '', bullets: p.bullets || [], created: p.created });
+const pubP = p => ({ id: p.id, slug: p.slug, name: p.name, price: Math.min(...variantsOf(p).map(v => v.price)), variants: variantsOf(p).map(v => ({ sku: v.sku, n: v.n, price: v.price, stock: v.stock ?? null, img: v.img || v.imgUrl || null })), country: p.country, range: p.range, brand: p.brand || '', size: p.size || '', img: p.img || p.imgUrl || null, stock: p.stock ?? null, featured: !!p.featured, desc: p.desc || '', bullets: p.bullets || [], created: p.created });
 
 // ---------- http ----------
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.json': 'application/json', '.xml': 'application/xml', '.txt': 'text/plain' };
@@ -120,15 +165,15 @@ const server = http.createServer(async (req, res) => {
         return send(res, 200, { products: list.map(pubP), countries: Object.entries(COUNTRIES).filter(([k]) => used.has(k)).map(([k, [n, f]]) => ({ k, n, f, count: list.filter(x => x.country === k).length, blurb: (db.countries[k] || {}).blurb || '' })),
           ranges: RANGES.filter(r => usedR.has(r[0])).map(([k, n, i]) => ({ k, n, i, count: list.filter(x => x.range === k).length })), over: OVER, pct: PCT, checkout: !!STRIPE });
       }
-      if (M('POST', '/api/quote')) { const q = quote(b.items); return send(res, 200, { sub: q.sub, disc: q.disc, total: q.total, lines: q.lines.map(l => ({ id: l.p.id, qty: l.q })) }); }
+      if (M('POST', '/api/quote')) { const q = quote(b.items); return send(res, 200, { sub: q.sub, disc: q.disc, total: q.total, lines: q.lines.map(l => ({ id: l.p.id, v: l.v.sku, qty: l.q })) }); }
       if (M('POST', '/api/checkout')) {
         if (!STRIPE) return send(res, 400, { error: 'Online payment is being set up. Please check back soon.' });
         if (limited('co:' + ip, 30, 36e5)) return send(res, 429, { error: 'Too many tries. Please wait a bit.' });
         const q = quote(b.items); if (!q.lines.length) return send(res, 400, { error: 'Your basket is empty.' });
         const form = { mode: 'payment', success_url: base(req) + '/order?s={CHECKOUT_SESSION_ID}', cancel_url: base(req) + '/basket', 'shipping_address_collection[allowed_countries][0]': 'GB', 'phone_number_collection[enabled]': 'true',
           'shipping_options[0][shipping_rate_data][type]': 'fixed_amount', 'shipping_options[0][shipping_rate_data][fixed_amount][amount]': '0', 'shipping_options[0][shipping_rate_data][fixed_amount][currency]': 'gbp', 'shipping_options[0][shipping_rate_data][display_name]': 'Free delivery',
-          'metadata[shop]': 'productsfromtheworld', 'metadata[items]': JSON.stringify(q.lines.map(l => [l.p.id, l.q])).slice(0, 490) };
-        q.lines.forEach((l, i) => { form[`line_items[${i}][quantity]`] = String(l.q); form[`line_items[${i}][price_data][currency]`] = 'gbp'; form[`line_items[${i}][price_data][unit_amount]`] = String(pence(l.p.price)); form[`line_items[${i}][price_data][product_data][name]`] = l.p.name.slice(0, 250); if (l.p.img && /^https:/.test(base(req) + l.p.img)) form[`line_items[${i}][price_data][product_data][images][0]`] = (l.p.img.startsWith('/') ? base(req) : '') + l.p.img; });
+          'metadata[shop]': 'productsfromtheworld', 'metadata[items]': JSON.stringify(q.lines.map(l => [l.p.id, l.vi, l.q])).slice(0, 490) };
+        q.lines.forEach((l, i) => { form[`line_items[${i}][quantity]`] = String(l.q); form[`line_items[${i}][price_data][currency]`] = 'gbp'; form[`line_items[${i}][price_data][unit_amount]`] = String(pence(l.v.price)); form[`line_items[${i}][price_data][product_data][name]`] = (l.p.name + (variantsOf(l.p).length > 1 || l.v.n > 1 ? ' — ' + packLabel(l.v.n) : '')).slice(0, 250); if (l.p.img && /^https:/.test(base(req) + l.p.img)) form[`line_items[${i}][price_data][product_data][images][0]`] = (l.p.img.startsWith('/') ? base(req) : '') + l.p.img; });
         try { if (q.disc) { const c = await stripe('coupons', { percent_off: String(PCT), duration: 'once', name: `${PCT}% off orders over £${OVER}`, max_redemptions: '1' }); form['discounts[0][coupon]'] = c.id; }
           const s = await stripe('checkout/sessions', form); return send(res, 200, { url: s.url }); } catch (e) { return send(res, 502, { error: e.message }); }
       }
@@ -139,7 +184,7 @@ const server = http.createServer(async (req, res) => {
           const ship = s.collected_information && s.collected_information.shipping_details || s.shipping_details || {}, cust = s.customer_details || {};
           const o = { id: sid, no: 'PFW-' + String(Object.keys(db.orders).length + 1001), at: Date.now(), status: 'paid', email: cust.email || '', phone: cust.phone || '', name: ship.name || cust.name || '', address: ship.address || cust.address || {}, total: s.amount_total, sub: s.amount_subtotal, disc: (s.total_details || {}).amount_discount || 0,
             items: ((s.line_items || {}).data || []).map(li => ({ name: li.description, qty: li.quantity, amount: li.amount_total })) };
-          for (const [pid, qn] of JSON.parse((s.metadata || {}).items || '[]')) { const pr = db.products[pid]; if (pr && pr.stock !== null && pr.stock !== undefined) pr.stock = Math.max(0, pr.stock - qn); }
+          for (const it of JSON.parse((s.metadata || {}).items || '[]')) { const [pid, vi, qn] = it.length === 3 ? it : [it[0], 0, it[1]], pr = db.products[pid]; if (!pr) continue; const v = variantsOf(pr)[vi]; if (pr.variants && v && v.stock !== null && v.stock !== undefined) { v.stock = Math.max(0, v.stock - qn); pr.stock = pr.variants.every(x => x.stock === null) ? null : pr.variants.reduce((t, x) => t + (x.stock || 0), 0); } else if (!pr.variants && pr.stock !== null && pr.stock !== undefined) pr.stock = Math.max(0, pr.stock - qn); }
           db.orders[sid] = o; save(); return send(res, 200, { order: orderPub(o) }); } catch (e) { return send(res, 502, { error: e.message }); }
       }
       if (M('POST', '/api/contact')) { if (limited('ct:' + ip, 5, 36e5)) return send(res, 429, { error: 'Please wait a bit.' }); const msg = { at: Date.now(), name: clean(b.name, 80), email: clean(b.email, 120), text: clean(b.text, 3000) }; if (!msg.text || !/@/.test(msg.email)) return send(res, 400, { error: 'Add your email and a message.' }); (db.messages = db.messages || []).unshift(msg); db.messages = db.messages.slice(0, 500); save(); return send(res, 200, { ok: true }); }
@@ -149,9 +194,11 @@ const server = http.createServer(async (req, res) => {
       if (p.startsWith('/api/admin/') && !admin) return send(res, 401, { error: 'Please log in.' });
       if (M('GET', '/api/admin/data')) return send(res, 200, { products: Object.values(db.products).sort((a, c) => (a.name > c.name ? 1 : -1)).map(x => ({ ...pubP(x), sku: x.sku, asin: x.asin, ean: x.ean, visible: !!x.visible })), orders: Object.values(db.orders).sort((a, c) => c.at - a.at), messages: db.messages || [],
         countries: Object.entries(COUNTRIES).map(([k, [n, f]]) => ({ k, n, f })), ranges: RANGES.map(([k, n, i]) => ({ k, n, i })), checkout: !!STRIPE });
-      if (M('POST', '/api/admin/import')) { try { const r = importRows(raw.toString('utf8'), { country: clean(url.searchParams.get('country'), 2) || 'pt' }); fetchImages(); return send(res, 200, r); } catch (e) { return send(res, 400, { error: e.message }); } }
+      if (M('POST', '/api/admin/import')) { try { const r = importRows(raw.toString('utf8'), { country: clean(url.searchParams.get('country'), 2) || 'pt', only: clean(url.searchParams.get('only'), 200) }); fetchImages(); return send(res, 200, r); } catch (e) { return send(res, 400, { error: e.message }); } }
+      if (M('POST', '/api/admin/images')) { const n = applyImages(b.images); fetchImages(); return send(res, 200, { updated: n }); }
       if ((m = M('PUT', /^\/api\/admin\/products\/([\w-]+)$/))) { const x = db.products[m[1]]; if (!x) return send(res, 404, { error: 'Not found' });
-        if (b.name !== undefined) x.name = clean(b.name, 200) || x.name; if (b.price !== undefined && +b.price > 0) x.price = Math.round(+b.price * 100) / 100; if (b.country && COUNTRIES[b.country]) x.country = b.country; if (b.range && RANGES.some(r => r[0] === b.range)) x.range = b.range;
+        if (b.variant !== undefined && x.variants) { const v = x.variants.find(y => y.sku === b.variant); if (!v) return send(res, 404, { error: 'No such pack size' }); if (b.price !== undefined && +b.price > 0) v.price = Math.round(+b.price * 100) / 100; if (b.stock !== undefined) v.stock = b.stock === null || b.stock === '' ? null : Math.max(0, parseInt(b.stock) || 0); x.price = Math.min(...x.variants.map(y => y.price)); x.stock = x.variants.every(y => y.stock === null) ? null : x.variants.reduce((t, y) => t + (y.stock || 0), 0); x.updated = Date.now(); save(); return send(res, 200, { ...pubP(x), sku: x.sku, asin: x.asin, visible: !!x.visible }); }
+        if (b.name !== undefined) { x.name = clean(b.name, 200) || x.name; x.nameLocked = true; } if (b.range !== undefined) x.rangeLocked = true; if (b.price !== undefined && +b.price > 0 && !x.variants) x.price = Math.round(+b.price * 100) / 100; if (b.country && COUNTRIES[b.country]) x.country = b.country; if (b.range && RANGES.some(r => r[0] === b.range)) x.range = b.range;
         if (b.visible !== undefined) x.visible = !!b.visible; if (b.featured !== undefined) x.featured = !!b.featured; if (b.stock !== undefined) x.stock = b.stock === null || b.stock === '' ? null : Math.max(0, parseInt(b.stock) || 0);
         if (b.desc !== undefined) x.desc = clean(b.desc, 3000); if (b.size !== undefined) x.size = clean(b.size, 40); if (b.brand !== undefined) x.brand = clean(b.brand, 80); x.updated = Date.now(); save(); return send(res, 200, pubP(x)); }
       if ((m = M('POST', /^\/api\/admin\/image\/([\w-]+)$/))) { const x = db.products[m[1]]; if (!x) return send(res, 404, { error: 'Not found' }); const ext = raw[0] === 0x89 ? 'png' : raw[0] === 0xff ? 'jpg' : raw.slice(8, 12).toString() === 'WEBP' ? 'webp' : null; if (!ext) return send(res, 400, { error: 'Use a PNG, JPG or WebP image.' });
@@ -178,4 +225,4 @@ const server = http.createServer(async (req, res) => {
 });
 const orderPub = o => ({ no: o.no, at: o.at, email: o.email, name: o.name, total: o.total, sub: o.sub, disc: o.disc, items: o.items, status: o.status });
 if (require.main === module) server.listen(PORT, () => { console.log(`Products from the World on :${PORT} — payments: ${STRIPE ? 'Stripe' : 'off'}`); fetchImages(); });
-module.exports = { importRows, quote, db, guessRange };
+module.exports = { importRows, applyImages, fetchImages, quote, db, guessRange, pubP };
