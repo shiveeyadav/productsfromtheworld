@@ -19,11 +19,19 @@ const SOON = [['es', 'Spain', '🇪🇸'], ['it', 'Italy', '🇮🇹'], ['gr', '
 function saveCart() { cart = cart.filter(l => byId(l.id)); cart.forEach(l => { l.v = VAR(byId(l.id), l.v).sku; }); localStorage.setItem('pfw_cart', JSON.stringify(cart)); $('#bagn').textContent = cart.reduce((n, l) => n + l.qty, 0); }
 function add(id, q = 1, sku) { const p = byId(id); if (!p) return; const v = sku ? VAR(p, sku) : firstVar(p), l = cart.find(x => x.id === id && x.v === v.sku), max = v.stock ?? 99; if (l) l.qty = Math.min(max, l.qty + q); else cart.push({ id, v: v.sku, qty: Math.min(max, q) }); saveCart(); openBag(); }
 function totals() { const sub = cart.reduce((n, l) => n + Math.round(VAR(byId(l.id), l.v).price * 100) * l.qty, 0), disc = sub >= C.over * 100 ? Math.round(sub * C.pct / 100) : 0; return { sub, disc, total: sub - disc }; }
+// products to suggest in the basket so it reaches the 25% off: same ranges as what's in it, best fit for what's missing
+function upsell(left) {
+  const inCart = new Set(cart.map(l => l.id)), ranges = new Set(cart.map(l => (byId(l.id) || {}).range));
+  const pool = C.products.filter(p => !inCart.has(p.id) && !soldOut(p) && p.img).map(p => ({ p, v: firstVar(p) }));
+  const fit = x => (ranges.has(x.p.range) ? 0 : 1) * 1e6 + Math.abs(x.v.price * 100 - Math.min(left, 2500));
+  const pick = pool.sort((a, b) => fit(a) - fit(b)).slice(0, 3); if (!pick.length) return '';
+  return `<div class="ups"><b>Add one of these to get closer</b>${pick.map(({ p, v }) => `<div class="up"><img src="${esc(p.img)}" alt=""><a href="/p/${p.slug}" data-nav>${esc(p.name)}</a><span>${money(v.price)}</span><button class="btn small go" data-up="${p.id}" aria-label="Add ${esc(p.name)}">+ Add</button></div>`).join('')}</div>`;
+}
 function openBag() {
   saveCart(); const t = totals(), left = Math.max(0, C.over * 100 - t.sub);
   $('#dpanel').innerHTML = `<div class="dh"><h2>Your basket</h2><button class="btn small" id="bx" aria-label="Close basket">✕</button></div>
     <div class="dl">${cart.map((l, i) => { const p = byId(l.id), v = VAR(p, l.v); return `<div class="li"><div class="t">${p.img ? `<img src="${esc(p.img)}" alt="">` : RNG(p.range).i}</div><div><b>${esc(p.name)}</b><span class="dim small">${VS(p).length > 1 || v.n > 1 ? pack(v.n) + ' · ' : ''}${money(v.price)}</span><br><div class="qty"><button data-dec="${i}" aria-label="One less">−</button><span>${l.qty}</span><button data-inc="${i}" aria-label="One more">+</button></div></div><div style="text-align:right"><b>${money(v.price * l.qty)}</b><button class="rm" data-rm="${i}">Remove</button></div></div>`; }).join('') || '<p class="dim" style="padding:30px 0;text-align:center">Your basket is empty.</p>'}</div>
-    ${cart.length ? `<div class="df">${t.disc ? `<div class="prog">🎉 You're saving <b>${C.pct}%</b> on this order.</div>` : `<div class="prog">Add <b>${pmoney(left)}</b> more to get <b>${C.pct}% off</b> your whole order.<div class="bar"><i style="width:${Math.min(100, t.sub / C.over)}%"></i></div></div>`}
+    ${cart.length ? `<div class="df">${t.disc ? `<div class="prog">🎉 You're saving <b>${C.pct}%</b> on this order.</div>` : `<div class="prog">Add <b>${pmoney(left)}</b> more to get <b>${C.pct}% off</b> your whole order.<div class="bar"><i style="width:${Math.min(100, t.sub / C.over)}%"></i></div></div>${upsell(left)}`}
       <div class="tot"><span>Subtotal</span><span>${pmoney(t.sub)}</span></div>${t.disc ? `<div class="tot off"><span>${C.pct}% off (over £${C.over})</span><span>−${pmoney(t.disc)}</span></div>` : ''}<div class="tot"><span>Delivery</span><span>Free</span></div>
       <div class="tot big"><span>Total</span><span>${pmoney(t.total)}</span></div><p class="dim small" style="margin:4px 0 12px">Prices include VAT where it applies.</p>
       <button class="btn go wide" id="co" ${C.checkout ? '' : 'disabled'}>${C.checkout ? 'Checkout securely' : 'Checkout coming soon'}</button></div>` : ''}`;
@@ -31,6 +39,8 @@ function openBag() {
   $$('[data-inc]').forEach(b => b.onclick = () => { const l = cart[+b.dataset.inc]; if (l && l.qty < (VAR(byId(l.id), l.v).stock ?? 99)) l.qty++; openBag(); });
   $$('[data-dec]').forEach(b => b.onclick = () => { const l = cart[+b.dataset.dec]; if (!l) return; l.qty--; if (l.qty < 1) cart = cart.filter(x => x !== l); openBag(); });
   $$('[data-rm]').forEach(b => b.onclick = () => { const l = cart[+b.dataset.rm]; cart = cart.filter(x => x !== l); openBag(); });
+  $$('[data-up]').forEach(b => b.onclick = () => add(b.dataset.up));
+  $$('#dpanel [data-nav]').forEach(a => a.addEventListener('click', closeBag));
   if ($('#co')) $('#co').onclick = async () => { $('#co').disabled = true; $('#co').textContent = 'Opening secure checkout…'; try { const r = await fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items: cart }) }); const j = await r.json(); if (!r.ok) throw new Error(j.error); location.href = j.url; } catch (e) { toast(e.message); $('#co').disabled = false; $('#co').textContent = 'Checkout securely'; } };
 }
 function closeBag() { $('#drawer').hidden = true; }
@@ -61,6 +71,8 @@ function home() {
   ${picks.length ? `<section class="sec"><div class="sech"><h2>Portuguese favourites</h2><a href="/shop" data-nav>See everything →</a></div><div class="grid">${picks.map(card).join('')}</div></section>` : ''}
   <section class="sec"><div class="band"><div><h2>${C.pct}% off your whole order over £${C.over}</h2><p>Fill the cupboard: the discount comes off automatically at checkout, and delivery is always free.</p></div><a class="btn" href="/shop" data-nav>Start shopping</a></div></section>
   ${deals.length ? `<section class="sec"><div class="sech"><h2>Save more by the pack</h2><a href="/shop?sort=low" data-nav>All products →</a></div><div class="grid">${deals.map(p => card(p).replace('<span class="fl">', `<span class="sv">Save ${saving(p)}%</span><span class="fl">`)).join('')}</div></section>` : ''}
+  ${(() => { const seen = JSON.parse(localStorage.getItem('pfw_seen') || '[]').map(id => C.products.find(p => p.id === id)).filter(p => p && !soldOut(p)).slice(0, 4);
+    return seen.length ? `<section class="sec"><div class="sech"><h2>Recently viewed</h2></div><div class="grid">${seen.map(card).join('')}</div></section>` : ''; })()}
   <section class="sec"><div class="sech"><h2>Shop by country</h2></div><div class="countries">
     ${C.countries.map(c => `<a class="cty" href="/shop?country=${c.k}" data-nav><span class="fl">${c.f}</span><b>${esc(c.n)}</b><span>${c.count} product${c.count === 1 ? '' : 's'}</span></a>`).join('')}
     ${SOON.filter(([k]) => !C.countries.some(c => c.k === k)).slice(0, Math.max(1, 4 - C.countries.length)).map(([, n, f]) => `<div class="cty soon"><span class="fl">${f}</span><b>${n}</b><span>Coming soon</span></div>`).join('')}</div></section>`;
@@ -101,6 +113,11 @@ function product(slug) {
     ${rel.length ? `<section class="sec"><h2>More ${esc(RNG(p.range).n.toLowerCase())}</h2><div class="grid">${rel.map(card).join('')}</div></section>` : ''}`;
   const pick = v => { cur = v; const im = $('.pim img'), src = v.img || p.img; if (im && src && im.getAttribute('src') !== src) im.src = src; $$('[data-v]').forEach(b => b.setAttribute('aria-checked', b.dataset.v === v.sku)); $('#pp').textContent = money(v.price); q = Math.min(q, v.stock ?? 99); if ($('#qv')) $('#qv').textContent = q; }; $$('[data-v]').forEach(b => b.onclick = () => pick(VAR(p, b.dataset.v))); if (multi) pick(cur);
   if ($('#pa')) { $('#qi').onclick = () => { q = Math.min(cur.stock ?? 99, q + 1); $('#qv').textContent = q; }; $('#qd').onclick = () => { q = Math.max(1, q - 1); $('#qv').textContent = q; }; $('#pa').onclick = () => add(p.id, q, cur.sku); }
+  const seen = JSON.parse(localStorage.getItem('pfw_seen') || '[]').filter(x => x !== p.id); seen.unshift(p.id); localStorage.setItem('pfw_seen', JSON.stringify(seen.slice(0, 12)));
+  // phones: a bar with the price and Add to basket stays at the bottom once the main button scrolls away
+  if ($('#pa')) { const bar = document.createElement('div'); bar.className = 'sticky-add'; bar.innerHTML = `<div><b>${esc(p.name)}</b><span id="sap">${money(cur.price)}</span></div><button class="btn go">Add to basket</button>`; $('#view').appendChild(bar);
+    bar.querySelector('button').onclick = () => add(p.id, q, cur.sku); const chk = () => { const b = document.getElementById('pa'); if (!b || !bar.isConnected) return removeEventListener('scroll', chk); bar.classList.toggle('on', b.getBoundingClientRect().bottom < 0); }; addEventListener('scroll', chk, { passive: true }); chk();
+    $$('[data-v]').forEach(b => b.addEventListener('click', () => { $('#sap').textContent = money(cur.price); })); }
   bindAdd(); document.title = p.name + ' · Products from the World';
 }
 async function order() {

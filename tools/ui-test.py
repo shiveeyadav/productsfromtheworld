@@ -32,5 +32,12 @@ with sync_playwright() as pw:
         pg.goto(U+'/'); pg.wait_for_selector('.pc'); pg.screenshot(path=f'/tmp/pfw/{name}_home.png',full_page=False)
         pg.goto(U+'/p/'+multi['slug']); pg.wait_for_selector('.packs'); pg.screenshot(path=f'/tmp/pfw/{name}_product.png')
         pg.goto(U+'/admin'); pg.fill('#ap','admin123'); pg.click('#al button'); pg.wait_for_selector('table.t'); ok(pg.locator('tr[data-id]').count()==len(P),name+' admin products')
+        # basket suggests products to reach 25% off; recently viewed; sticky add bar on phones
+        pg.goto(U+'/'); pg.evaluate("localStorage.removeItem('pfw_cart')"); cheap=min((p for p in P if p['img'] and all(v['stock']!=0 for v in p['variants'])), key=lambda p:p['variants'][0]['price'])
+        pg.goto(U+'/p/'+cheap['slug']); pg.wait_for_selector('#pa'); pg.evaluate("window.scrollTo(0,document.body.scrollHeight)"); pg.wait_for_timeout(600)
+        if name=='phone': ok(pg.locator('.sticky-add.on').count()==1,name+' sticky add-to-basket bar')
+        pg.click('#pa'); pg.wait_for_selector('.ups .up'); n0=pg.locator('.dl .li').count(); pg.click('[data-up] >> nth=0'); pg.wait_for_timeout(300)
+        ok(pg.locator('.dl .li').count()==n0+1,name+' basket suggestion adds a product')
+        pg.goto(U+'/'); pg.wait_for_selector('.cty'); ok('Recently viewed' in pg.text_content('#view'),name+' recently viewed on home')
         ok(not errs,name+' no errors '+str(errs[:3]))
     br.close()
