@@ -77,3 +77,10 @@ table.t input,table.t select{padding:5px 7px;border-radius:7px}table.t .th{width
 .band h2{color:#fff;margin:0 0 6px;font-size:clamp(24px,3vw,36px)}.band p{margin:0;color:#dfe8f4;max-width:560px}.band .btn{background:var(--mus);border-color:var(--mus);color:var(--ink);white-space:nowrap}.band .btn:hover{background:#fff;border-color:#fff}
 @media (max-width:720px){.azul{min-height:380px}.hl{gap:18px}.hl b{font-size:22px}.band{flex-direction:column;align-items:flex-start;padding:28px 22px}.azul .t1,.azul .t4{display:none}.azul .t0{width:40%}.azul .t2{width:38%}.azul .t3{width:36%;top:40%}.azul .t5{width:36%;top:40%}}
 @media (prefers-reduced-motion:reduce){.azul .tile{transition:none}}
+/* offers: big and clear on every page (Duarte) */
+.promo{font-size:17px;padding:11px 12px;display:flex;justify-content:center;flex-wrap:wrap;gap:6px 18px;letter-spacing:.01em}.promo b{color:var(--mus);font-weight:800}.promo .sep{opacity:.4}
+.offer{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:1280px;margin:22px auto 0;padding:0 32px}
+.of{display:flex;align-items:center;gap:18px;border-radius:22px;padding:22px 26px;background:var(--blue);color:#fff}.of.hot{background:var(--mus);color:var(--ink)}
+.of .ofi{font-size:clamp(34px,4.5vw,54px)}.of b{display:block;font-family:var(--fd);font-weight:400;font-size:clamp(30px,4.2vw,58px);line-height:1;letter-spacing:.01em;white-space:nowrap}.of span:not(.ofi){display:block;font-size:clamp(15px,1.6vw,19px);margin-top:6px;font-weight:600;opacity:.92}
+.poff{margin:16px 0 4px;border:2px solid var(--blue);border-radius:14px;padding:12px 16px;display:grid;gap:6px;font-size:17px;background:#fff}.poff b{color:var(--blue)}
+@media (max-width:720px){.promo{font-size:14px;gap:2px 10px}.promo .sep{display:none}.offer{grid-template-columns:1fr;padding:0 16px;gap:10px;margin-top:14px}.of{padding:16px 18px}}
